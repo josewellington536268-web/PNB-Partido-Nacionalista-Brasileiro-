@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PNB – Painel Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Rajdhani:wght@400;600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #0a6e2e; --green-neon: #22ff7a;
+    --yellow: #f5c800; --black: #050805;
+    --dark: #0b0f0b; --dark2: #101510;
+    --gray: #8a9a8a; --text: #d0dcd0; --white: #f0f5f0;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    background: rgba(5,8,5,0.97);
+    border-bottom: 1px solid rgba(34,255,122,0.15);
+    padding: 20px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .admin-brand {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--green-neon); letter-spacing: 3px;
+  }
+  .admin-badge {
+    background: rgba(245,200,0,0.1);
+    border: 1px solid rgba(245,200,0,0.3);
+    color: var(--yellow);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem; letter-spacing: 3px;
+    text-transform: uppercase; padding: 5px 14px;
+    border-radius: 3px;
+  }
+  .admin-nav a {
+    color: var(--gray); text-decoration: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem; letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .admin-nav a:hover { color: var(--green-neon); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 5%; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 36px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(34,255,122,0.1);
+    border-radius: 6px; padding: 24px 20px;
+    border-top: 2px solid var(--green-neon);
+  }
+  .stat-box h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 2rem; color: var(--green-neon);
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .stat-box p {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem; color: var(--gray);
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  .controls {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    gap: 16px; margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .controls h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.3rem; color: var(--white);
+    letter-spacing: 2px;
+  }
+  .controls-right { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn-admin {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 10px 22px; border-radius: 4px;
+    cursor: pointer; border: none; outline: none;
+    transition: all 0.2s;
+  }
+  .btn-export {
+    background: linear-gradient(135deg, var(--green), #1ab54e);
+    color: #fff;
+    border: 1px solid var(--green-neon);
+    box-shadow: 0 0 12px rgba(34,255,122,0.2);
+  }
+  .btn-export:hover { box-shadow: 0 0 24px rgba(34,255,122,0.4); }
+  .btn-clear {
+    background: transparent; color: #e55;
+    border: 1px solid rgba(220,80,80,0.3);
+  }
+  .btn-clear:hover { background: rgba(220,80,80,0.08); border-color: #e55; }
+
+  .search-box {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; padding: 10px 16px;
+    color: var(--white); font-size: 0.9rem;
+    font-family: 'Source Sans 3', sans-serif;
+    outline: none; transition: border-color 0.2s;
+    width: 220px;
+  }
+  .search-box:focus { border-color: var(--green-neon); }
+  .search-box::placeholder { color: var(--gray); }
+
+  .table-wrap {
+    background: rgba(255,255,255,0.01);
+    border: 1px solid rgba(34,255,122,0.1);
+    border-radius: 8px; overflow: auto;
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  thead tr {
+    background: rgba(34,255,122,0.06);
+    border-bottom: 1px solid rgba(34,255,122,0.15);
+  }
+  th {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--green-neon); padding: 14px 16px;
+    text-align: left; white-space: nowrap;
+  }
+  td {
+    padding: 13px 16px;
+    font-size: 0.9rem; color: var(--text);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+  }
+  tbody tr:hover { background: rgba(34,255,122,0.03); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .td-motivo {
+    max-width: 220px;
+    white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; color: var(--gray);
+    font-size: 0.83rem;
+  }
+  .td-date { color: var(--gray); font-size: 0.8rem; white-space: nowrap; }
+  .badge-num {
+    background: rgba(34,255,122,0.1);
+    border: 1px solid rgba(34,255,122,0.2);
+    color: var(--green-neon);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 3px;
+    display: inline-block;
+  }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 16px; }
+  .empty-state h3 {
+    font-family: 'Oswald', sans-serif;
+    color: var(--gray); font-size: 1.2rem;
+    letter-spacing: 2px; margin-bottom: 8px;
+  }
+  .empty-state p { color: rgba(138,154,138,0.6); font-size: 0.9rem; }
+
+  @media(max-width:700px){
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .controls { flex-direction: column; align-items: flex-start; }
+    .search-box { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="admin-brand">
+    <svg width="36" height="36" viewBox="0 0 100 100">
+      <polygon points="50,5 95,50 50,95 5,50" fill="#f5c800"/>
+      <polygon points="50,18 62,38 84,38 68,52 74,73 50,60 26,73 32,52 16,38 38,38" fill="#0a6e2e"/>
+    </svg>
+    PNB &nbsp;<span style="font-size:0.9rem;color:var(--gray);font-weight:400;">ADMIN</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span class="admin-badge">Painel Privado</span>
+    <nav class="admin-nav">
+      <a href="index.html">← Voltar ao Site</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="stats-row" id="stats-row">
+    <div class="stat-box">
+      <h3 id="total-count">0</h3>
+      <p>Total de Inscritos</p>
+    </div>
+    <div class="stat-box">
+      <h3 id="today-count">0</h3>
+      <p>Inscritos Hoje</p>
+    </div>
+    <div class="stat-box">
+      <h3 id="states-count">0</h3>
+      <p>Estados Representados</p>
+    </div>
+    <div class="stat-box">
+      <h3 id="week-count">0</h3>
+      <p>Esta Semana</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <h2>📋 Lista de Inscritos</h2>
+    <div class="controls-right">
+      <input type="text" class="search-box" id="search" placeholder="Buscar por nome, cidade...">
+      <button class="btn-admin btn-export" onclick="exportCSV()">⬇ Exportar CSV</button>
+      <button class="btn-admin btn-clear" onclick="clearData()">🗑 Limpar Dados</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="inscritos-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome</th>
+          <th>Idade</th>
+          <th>Cidade/Estado</th>
+          <th>WhatsApp</th>
+          <th>Email</th>
+          <th>Profissão</th>
+          <th>Motivação</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <div class="icon">📭</div>
+      <h3>Nenhum Inscrito Ainda</h3>
+      <p>As inscrições aparecerão aqui assim que chegarem pelo formulário.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+function getData(){
+  return JSON.parse(localStorage.getItem('pnb_inscritos')||'[]');
+}
+
+function renderTable(filter=''){
+  const data = getData();
+  const filtered = filter
+    ? data.filter(d=>
+        (d.nome||'').toLowerCase().includes(filter)||
+        (d.cidade||'').toLowerCase().includes(filter)||
+        (d.profissao||'').toLowerCase().includes(filter)
+      )
+    : data;
+
+  const tbody = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+
+  if(!filtered.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  tbody.innerHTML = filtered.map((d,i)=>`
+    <tr>
+      <td><span class="badge-num">${String(i+1).padStart(3,'0')}</span></td>
+      <td><strong style="color:var(--white)">${esc(d.nome)}</strong></td>
+      <td>${esc(d.idade)}</td>
+      <td>${esc(d.cidade)}</td>
+      <td><a href="https://wa.me/55${esc(d.whatsapp).replace(/\D/g,'')}" target="_blank" style="color:var(--green-neon);text-decoration:none;">${esc(d.whatsapp)}</a></td>
+      <td style="font-size:0.83rem;">${esc(d.email)}</td>
+      <td>${esc(d.profissao)}</td>
+      <td class="td-motivo" title="${esc(d.motivo)}">${esc(d.motivo)}</td>
+      <td class="td-date">${esc(d.data||'—')}</td>
+    </tr>
+  `).join('');
+
+  // Stats
+  const all = getData();
+  const today = new Date().toLocaleDateString('pt-BR');
+  const weekAgo = new Date(Date.now()-7*24*60*60*1000);
+
+  document.getElementById('total-count').textContent = all.length;
+  document.getElementById('today-count').textContent = all.filter(d=>(d.data||'').startsWith(today)).length;
+  document.getElementById('states-count').textContent = new Set(all.map(d=>(d.cidade||'').split('/').pop().trim())).size;
+  document.getElementById('week-count').textContent = all.filter(d=>{
+    const [day,month,year] = (d.data||'').split(',')[0].split('/');
+    if(!day) return false;
+    return new Date(year,month-1,day)>=weekAgo;
+  }).length;
+}
+
+function esc(s){ 
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function exportCSV(){
+  const data = getData();
+  if(!data.length){ alert('Nenhum dado para exportar.'); return; }
+  const headers = ['#','Nome','Idade','Cidade/Estado','WhatsApp','Email','Profissão','Motivação','Data'];
+  const rows = data.map((d,i)=>[i+1,d.nome,d.idade,d.cidade,d.whatsapp,d.email,d.profissao,d.motivo,d.data]);
+  const csv = [headers,...rows].map(r=>r.map(v=>'"'+(v||'').toString().replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'pnb_inscritos.csv';
+  link.click();
+}
+
+function clearData(){
+  if(!confirm('Tem certeza que deseja apagar TODOS os inscritos? Esta ação não pode ser desfeita.')) return;
+  localStorage.removeItem('pnb_inscritos');
+  renderTable();
+}
+
+document.getElementById('search').addEventListener('input',e=>{
+  renderTable(e.target.value.toLowerCase());
+});
+
+renderTable();
+</script>
+</body>
+</html>
